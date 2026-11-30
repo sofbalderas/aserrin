@@ -1,0 +1,598 @@
+{
+"10 rebanadas de tocino": [
+[
+"Tocino",
+10,
+"rebanada",
+"Carnes y embutidos"
+]
+],
+"190 g de queso crema": [
+[
+"Queso crema",
+190,
+"g",
+"Lácteos y huevo"
+]
+],
+"3/4 de taza de crema agria": [
+[
+"Crema agria",
+0.75,
+"taza",
+"Lácteos y huevo"
+]
+],
+"1/2 cucharadita de ajo en polvo": [
+[
+"Ajo en polvo",
+0.5,
+"cucharadita",
+"Despensa"
+]
+],
+"2 cebollines finamente picados": [
+[
+"Cebollín",
+2,
+"pieza",
+"Frutas y verduras"
+]
+],
+"2 cucharadas de perejil fresco picado": [
+[
+"Perejil fresco",
+2,
+"cucharada",
+"Frutas y verduras"
+]
+],
+"1/2 taza de nuez picada": [
+[
+"Nuez",
+0.5,
+"taza",
+"Despensa"
+]
+],
+"Sal y pimienta al gusto": [
+[
+"Sal",
+null,
+null,
+"Despensa"
+],
+[
+"Pimienta",
+null,
+null,
+"Despensa"
+]
+],
+"1 lata de crema agria": [
+[
+"Crema agria",
+1,
+"lata",
+"Lácteos y huevo"
+]
+],
+"1 paquete de queso crema a temperatura ambiente (190 g)": [
+[
+"Queso crema",
+190,
+"g",
+"Lácteos y huevo"
+]
+],
+"16 rebanadas de pan de caja sin orillas": [
+[
+"Pan de caja",
+16,
+"rebanada",
+"Despensa"
+]
+],
+"1 lata de pimiento morrón": [
+[
+"Pimiento morrón",
+1,
+"lata",
+"Despensa"
+]
+],
+"250 g de jamón rebanado": [
+[
+"Jamón",
+250,
+"g",
+"Carnes y embutidos"
+]
+],
+"250 g de queso amarillo": [
+[
+"Queso amarillo",
+250,
+"g",
+"Lácteos y huevo"
+]
+],
+"1/2 cucharadita de sal": [
+[
+"Sal",
+0.5,
+"cucharadita",
+"Despensa"
+]
+],
+"1/2 barra de mantequilla": [
+[
+"Mantequilla",
+0.5,
+"barra",
+"Lácteos y huevo"
+]
+],
+"4 cucharadas de fécula de maíz": [
+[
+"Fécula de maíz",
+4,
+"cucharada",
+"Despensa"
+]
+],
+"400 ml de caldo de pollo (consomé)": [
+[
+"Caldo de pollo",
+400,
+"ml",
+"Despensa"
+]
+],
+"150 g de queso manchego rallado": [
+[
+"Queso manchego rallado",
+150,
+"g",
+"Lácteos y huevo"
+]
+],
+"100 g de queso gouda rallado": [
+[
+"Queso gouda rallado",
+100,
+"g",
+"Lácteos y huevo"
+]
+],
+"150 g de queso parmesano rallado": [
+[
+"Queso parmesano",
+150,
+"g",
+"Lácteos y huevo"
+]
+],
+"1 pizca de nuez moscada": [
+[
+"Nuez moscada",
+1,
+"pizca",
+"Despensa"
+]
+],
+"Uvas sin semilla cortadas por la mitad, al gusto": [
+[
+"Uvas sin semilla",
+null,
+null,
+"Frutas y verduras"
+]
+],
+"1 paquete de 400 g de espagueti": [
+[
+"Espagueti",
+400,
+"g",
+"Despensa"
+]
+],
+"100 g de queso crema": [
+[
+"Queso crema",
+100,
+"g",
+"Lácteos y huevo"
+]
+],
+"2 cucharadas de mantequilla": [
+[
+"Mantequilla",
+2,
+"cucharada",
+"Lácteos y huevo"
+]
+],
+"1 cubito de consomé": [
+[
+"Consomé en cubo",
+1,
+"cubito",
+"Despensa"
+]
+],
+"1 manojo de cilantro": [
+[
+"Cilantro",
+1,
+"manojo",
+"Frutas y verduras"
+]
+],
+"1 diente de ajo": [
+[
+"Ajo",
+1,
+"diente",
+"Frutas y verduras"
+]
+],
+"Queso parmesano al gusto": [
+[
+"Queso parmesano",
+null,
+null,
+"Lácteos y huevo"
+]
+],
+"1 pierna de cerdo (5 kg)": [
+[
+"Pierna de cerdo",
+5,
+"kg",
+"Carnes y embutidos"
+]
+],
+"10 ciruelas pasas": [
+[
+"Ciruelas pasas",
+10,
+"pieza",
+"Despensa"
+]
+],
+"150 g de almendras": [
+[
+"Almendras",
+150,
+"g",
+"Despensa"
+]
+],
+"2 chiles anchos": [
+[
+"Chile ancho",
+2,
+"pieza",
+"Despensa"
+]
+],
+"1 cebolla": [
+[
+"Cebolla",
+1,
+"pieza",
+"Frutas y verduras"
+]
+],
+"4 jitomates": [
+[
+"Jitomate",
+4,
+"pieza",
+"Frutas y verduras"
+]
+],
+"1 cabeza de ajo": [
+[
+"Ajo",
+1,
+"cabeza",
+"Frutas y verduras"
+]
+],
+"2 ramas de canela": [
+[
+"Canela en rama",
+2,
+"rama",
+"Despensa"
+]
+],
+"Pimienta gorda": [
+[
+"Pimienta gorda",
+null,
+null,
+"Despensa"
+]
+],
+"Sal": [
+[
+"Sal",
+null,
+null,
+"Despensa"
+]
+],
+"Un poco de jugo de piña o 3 ciruelas pasas": [
+[
+"Jugo de piña (o 3 ciruelas pasas)",
+null,
+null,
+"Despensa"
+]
+],
+"6 dientes de ajo molidos": [
+[
+"Ajo",
+6,
+"diente",
+"Frutas y verduras"
+]
+],
+"1 botella de vino blanco": [
+[
+"Vino blanco",
+1,
+"botella",
+"Despensa"
+]
+],
+"90 g de mantequilla": [
+[
+"Mantequilla",
+90,
+"g",
+"Lácteos y huevo"
+]
+],
+"1 taza de aceite de oliva": [
+[
+"Aceite de oliva",
+1,
+"taza",
+"Despensa"
+]
+],
+"1/2 taza de jugo sazonador": [
+[
+"Jugo sazonador",
+0.5,
+"taza",
+"Despensa"
+]
+],
+"1/2 taza de jugo de naranja": [
+[
+"Jugo de naranja",
+0.5,
+"taza",
+"Frutas y verduras"
+]
+],
+"1/4 de taza de salsa inglesa": [
+[
+"Salsa inglesa",
+0.25,
+"taza",
+"Despensa"
+]
+],
+"1 jeringa para inyectar carnes": [
+[
+"Jeringa para inyectar carnes",
+1,
+"pieza",
+"Otros"
+]
+],
+"Bolsa para hornear": [
+[
+"Bolsa para hornear",
+1,
+"pieza",
+"Otros"
+]
+],
+"Leche evaporada (en lugar del vino)": [
+[
+"Leche evaporada (si no usas vino)",
+null,
+null,
+"Lácteos y huevo"
+]
+],
+"1 kg de carne molida de res": [
+[
+"Carne molida de res",
+1,
+"kg",
+"Carnes y embutidos"
+]
+],
+"1 kg de jitomate asado, licuado y colado": [
+[
+"Jitomate",
+1,
+"kg",
+"Frutas y verduras"
+]
+],
+"1/2 cebolla finamente picada": [
+[
+"Cebolla",
+0.5,
+"pieza",
+"Frutas y verduras"
+]
+],
+"3 dientes de ajo pelados y picados finamente": [
+[
+"Ajo",
+3,
+"diente",
+"Frutas y verduras"
+]
+],
+"1 kg de manzana picada en trozos grandes": [
+[
+"Manzana",
+1,
+"kg",
+"Frutas y verduras"
+]
+],
+"100 g de almendras peladas y picadas": [
+[
+"Almendras",
+100,
+"g",
+"Despensa"
+]
+],
+"100 g de nueces picadas": [
+[
+"Nuez",
+100,
+"g",
+"Despensa"
+]
+],
+"100 g de aceitunas": [
+[
+"Aceitunas",
+100,
+"g",
+"Despensa"
+]
+],
+"1 pizca de clavo": [
+[
+"Clavo",
+1,
+"pizca",
+"Despensa"
+]
+],
+"Aceite de oliva": [
+[
+"Aceite de oliva",
+null,
+null,
+"Despensa"
+]
+],
+"240 g de mantequilla": [
+[
+"Mantequilla",
+240,
+"g",
+"Lácteos y huevo"
+]
+],
+"100 g de azúcar glass": [
+[
+"Azúcar glass",
+100,
+"g",
+"Despensa"
+]
+],
+"400 g de harina cernida": [
+[
+"Harina",
+400,
+"g",
+"Despensa"
+]
+],
+"1/2 cucharadita de vainilla": [
+[
+"Vainilla",
+0.5,
+"cucharadita",
+"Despensa"
+]
+],
+"2 yemas de huevo": [
+[
+"Huevo",
+2,
+"yema",
+"Lácteos y huevo"
+]
+],
+"4 manzanas peladas": [
+[
+"Manzana",
+4,
+"pieza",
+"Frutas y verduras"
+]
+],
+"1 taza de nuez picada": [
+[
+"Nuez",
+1,
+"taza",
+"Despensa"
+]
+],
+"1 taza de dulce de leche": [
+[
+"Dulce de leche",
+1,
+"taza",
+"Despensa"
+]
+],
+"1 paquete de pasta de hojaldre": [
+[
+"Pasta de hojaldre",
+1,
+"paquete",
+"Despensa"
+]
+],
+"1/2 taza de harina (para enharinar la superficie)": [
+[
+"Harina",
+0.5,
+"taza",
+"Despensa"
+]
+],
+"1 huevo batido": [
+[
+"Huevo",
+1,
+"pieza",
+"Lácteos y huevo"
+]
+],
+"2 cucharadas de azúcar mezcladas con canela": [
+[
+"Azúcar",
+2,
+"cucharada",
+"Despensa"
+],
+[
+"Canela molida",
+null,
+null,
+"Despensa"
+]
+]
+}

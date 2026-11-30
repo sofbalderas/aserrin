@@ -43,7 +43,9 @@ input[type=text],input:not([type]){width:100%;font:inherit;padding:.65rem .8rem;
 
 .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .portada{background:var(--noche)}
-.portada img{display:block;width:100%;max-width:680px;height:auto;margin:0 auto}
+.portada img{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}
+.para{display:block;font-size:.85rem;color:#5b6679}
+.sin label span{flex:1}
 .inicio{padding-top:1.5rem}
 .cat{margin:1.5rem 0 1rem;font-weight:400;font-size:clamp(1.8rem,8vw,2.4rem);line-height:1.1;text-transform:uppercase;color:#b8963f}
 .recetas{display:grid;gap:1.1rem}

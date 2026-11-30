@@ -1,3 +1,4 @@
+import { consolidar } from "./lista.js";
 import { useEffect, useState } from "react";
 import data from "./recetas.json";
 import { track, pageview, utm } from "./track.js";
@@ -61,7 +62,7 @@ function Inicio({ suscrito, setSuscrito }) {
     <>
       <section className="portada">
         <h1 className="solo-lector">Recetario Navideño de Aserrín</h1>
-        <img src="/portada.webp" width="1068" height="1060" alt="Recetario Navideño by Aserrín" fetchpriority="high" />
+        <img src="/portada.webp" width="1180" height="1172" alt="Recetario Navideño by Aserrín" fetchpriority="high" />
       </section>
       <div className="wrap inicio">
         {data.categorias.map((c) => (
@@ -144,8 +145,11 @@ function Receta({ r, guardadas, setGuardadas, lista, setLista, suscrito, setSusc
 }
 
 function MiLista({ guardadas, lista, setLista }) {
-  const grupos = [...new Set(lista.map((x) => x.slug))].filter((s) => bySlug[s]);
-  const marcar = (id) => setLista(lista.map((x) => (x.id === id ? { ...x, hecho: !x.hecho } : x)));
+  const [hechos, setHechos] = useLocal("lista_hechos", []);
+  const titulos = Object.fromEntries(data.recetas.map((r) => [r.slug, r.titulo]));
+  const pasillos = consolidar(lista.filter((x) => bySlug[x.slug]), titulos);
+  const marcar = (c) => setHechos(hechos.includes(c) ? hechos.filter((h) => h !== c) : [...hechos, c]);
+  const vaciar = () => { setLista([]); setHechos([]); };
   return (
     <div className="wrap">
       <h1 className="tit">Mi lista</h1>
@@ -157,21 +161,23 @@ function MiLista({ guardadas, lista, setLista }) {
       </section>
       <section className="card">
         <h2>Lista de compras</h2>
-        {grupos.length ? grupos.map((s) => (
-          <div key={s}>
-            <h3>{bySlug[s].titulo}</h3>
+        {pasillos.length ? pasillos.map((p) => (
+          <div key={p.nombre}>
+            <h3>{p.nombre}</h3>
             <ul className="sin">
-              {lista.filter((x) => x.slug === s).map((x) => (
-                <li key={x.id}>
-                  <label className={x.hecho ? "hecho" : ""}>
-                    <input type="checkbox" checked={x.hecho} onChange={() => marcar(x.id)} /> {x.texto}
+              {p.items.map((x) => (
+                <li key={x.clave}>
+                  <label className={hechos.includes(x.clave) ? "hecho" : ""}>
+                    <input type="checkbox" checked={hechos.includes(x.clave)} onChange={() => marcar(x.clave)} />
+                    <span><strong>{x.nombre}</strong>{x.detalle && <> · {x.detalle}</>}
+                      <small className="para">Para: {x.recetas.join(", ")}</small></span>
                   </label>
                 </li>
               ))}
             </ul>
           </div>
         )) : <p>Tu lista está vacía. En cada receta toca Agregar ingredientes a mi lista.</p>}
-        {lista.length > 0 && <button className="btn sec" onClick={() => setLista([])}>Vaciar lista</button>}
+        {lista.length > 0 && <button className="btn sec" onClick={vaciar}>Vaciar lista</button>}
       </section>
     </div>
   );
@@ -195,7 +201,7 @@ function Suscripcion({ origen, suscrito, setSuscrito }) {
     try {
       const res = await fetch(`${SUPA}/rest/v1/suscriptores`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", apikey: KEY, ...(KEY.startsWith("eyJ") ? { Authorization: `Bearer ${KEY}` } : {}), Prefer: "return=minimal" },
+        headers: { "Content-Type": "application/json", apikey: KEY, Authorization: `Bearer ${KEY}`, Prefer: "return=minimal" },
         body: JSON.stringify({ contacto: esMail ? v.toLowerCase() : tel, tipo: esMail ? "correo" : "whatsapp", edicion: data.edicion, origen, ...utm() }),
       });
       if (res.ok || res.status === 409) { track("suscribirse", { origen }, "Lead"); setSuscrito(true); }
