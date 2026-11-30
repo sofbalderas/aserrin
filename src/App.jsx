@@ -35,6 +35,16 @@ export default function App() {
   const [lista, setLista] = useLocal("lista", []);
   const [suscrito, setSuscrito] = useLocal("suscrito", false);
   const ctx = { guardadas, setGuardadas, lista, setLista, suscrito, setSuscrito };
+  useEffect(() => {
+    const standalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone;
+    if (standalone && !sessionStorage.getItem("app_abierta")) {
+      try { sessionStorage.setItem("app_abierta", "1"); } catch {}
+      track("abre_como_app", {});
+    }
+    const alInstalar = () => track("app_instalada", {});
+    window.addEventListener("appinstalled", alInstalar);
+    return () => window.removeEventListener("appinstalled", alInstalar);
+  }, []);
   const key = route.join("/");
   const receta = route[0] === "receta" ? bySlug[route[1]] : null;
 
@@ -104,11 +114,11 @@ function Receta({ r, guardadas, setGuardadas, lista, setLista, suscrito, setSusc
   };
   const compartir = async () => {
     const url = `${location.origin}${location.pathname}?utm_source=compartido&utm_medium=receta#/receta/${r.slug}`;
-    track("compartir", { receta: r.slug });
     try {
       if (navigator.share) await navigator.share({ title: r.titulo, text: `${r.titulo}, del Recetario Navideño de Aserrín`, url });
       else { await navigator.clipboard.writeText(url); flash("Enlace copiado"); }
-    } catch { /* compartir cancelado */ }
+      track("compartir", { receta: r.slug });
+    } catch { /* compartir cancelado: no se cuenta */ }
   };
 
   return (
