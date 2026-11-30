@@ -77,6 +77,7 @@ function Inicio({ suscrito, setSuscrito }) {
         ))}
         <img className="acebo" src="/acebo.png" width="150" height="83" alt="" />
         <Suscripcion origen="inicio" suscrito={suscrito} setSuscrito={setSuscrito} />
+        <PideReceta origen="inicio" />
       </div>
     </>
   );
@@ -139,6 +140,7 @@ function Receta({ r, guardadas, setGuardadas, lista, setLista, suscrito, setSusc
         )}
       </article>
       <Suscripcion origen={r.slug} suscrito={suscrito} setSuscrito={setSuscrito} />
+      <PideReceta origen={r.slug} />
       <p role="status" className={"toast" + (aviso ? " ver" : "")}>{aviso}</p>
     </div>
   );
@@ -183,6 +185,57 @@ function MiLista({ guardadas, lista, setLista }) {
   );
 }
 
+const TIPOS = ["Entradas", "Sopas y cremas", "Platos fuertes", "Postres", "Desayunos", "Comidas de diario", "Rápidas", "Económicas", "Para niños", "Saludables", "Para fiestas", "Bebidas"];
+
+function PideReceta({ origen }) {
+  const [tipos, setTipos] = useState([]);
+  const [txt, setTxt] = useState("");
+  const [msg, setMsg] = useState("");
+  const [listo, setListo] = useState(false);
+  if (listo) return <section className="card caja"><h2>¡Gracias!</h2><p>Leemos todas las ideas. Las que más se repitan serán las próximas recetas.</p></section>;
+
+  const alterna = (t) => setTipos(tipos.includes(t) ? tipos.filter((x) => x !== t) : [...tipos, t]);
+  const enviar = async (e) => {
+    e.preventDefault();
+    const mensaje = txt.trim();
+    if (!tipos.length && !mensaje) return setMsg("Elige un tipo de receta o cuéntanos cuál quieres.");
+    if (!SUPA || !KEY) return setMsg("Falta conectar Supabase. Revisa el README.");
+    let contacto = null;
+    try { contacto = localStorage.getItem("contacto"); } catch {}
+    setMsg("Enviando…");
+    try {
+      const res = await fetch(`${SUPA}/rest/v1/peticiones_recetas`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: KEY, ...(KEY.startsWith("eyJ") ? { Authorization: `Bearer ${KEY}` } : {}), Prefer: "return=minimal" },
+        body: JSON.stringify({ tipos, mensaje: mensaje || null, contacto, edicion: data.edicion, origen }),
+      });
+      if (res.ok) { track("pedir_receta", { origen, tipos: tipos.join(",") }); setListo(true); }
+      else setMsg("No pudimos guardar tu idea. Intenta de nuevo.");
+    } catch { setMsg("No pudimos guardar tu idea. Revisa tu conexión e intenta de nuevo."); }
+  };
+
+  return (
+    <section className="card caja">
+      <h2>¿Qué receta quieres ver?</h2>
+      <p className="invita">Cuéntanos qué te gustaría cocinar, en Navidad o en cualquier época del año.</p>
+      <form onSubmit={enviar} noValidate>
+        <fieldset className="tipos">
+          <legend>Elige todas las que quieras</legend>
+          {TIPOS.map((t) => (
+            <label key={t} className={"ficha" + (tipos.includes(t) ? " on" : "")}>
+              <input type="checkbox" checked={tipos.includes(t)} onChange={() => alterna(t)} /> {t}
+            </label>
+          ))}
+        </fieldset>
+        <label htmlFor="idea">¿Alguna receta en especial? (opcional)</label>
+        <textarea id="idea" rows="3" maxLength="500" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ej. un postre sin horno para cumpleaños" />
+        <button className="btn" type="submit">Enviar mi idea</button>
+        <p role="status" className="msg">{msg}</p>
+      </form>
+    </section>
+  );
+}
+
 function Suscripcion({ origen, suscrito, setSuscrito }) {
   const [c, setC] = useState("");
   const [ok, setOk] = useState(false);
@@ -204,7 +257,7 @@ function Suscripcion({ origen, suscrito, setSuscrito }) {
         headers: { "Content-Type": "application/json", apikey: KEY, Authorization: `Bearer ${KEY}`, Prefer: "return=minimal" },
         body: JSON.stringify({ contacto: esMail ? v.toLowerCase() : tel, tipo: esMail ? "correo" : "whatsapp", edicion: data.edicion, origen, ...utm() }),
       });
-      if (res.ok || res.status === 409) { track("suscribirse", { origen }, "Lead"); setSuscrito(true); }
+      if (res.ok || res.status === 409) { track("suscribirse", { origen }, "Lead"); try { localStorage.setItem("contacto", esMail ? v.toLowerCase() : tel); } catch {} setSuscrito(true); }
       else setMsg("No pudimos guardar tus datos. Intenta de nuevo.");
     } catch { setMsg("No pudimos guardar tus datos. Revisa tu conexión e intenta de nuevo."); }
   };

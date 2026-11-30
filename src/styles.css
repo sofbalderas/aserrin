@@ -54,3 +54,11 @@ input[type=text],input:not([type]){width:100%;font:inherit;padding:.65rem .8rem;
 .pastilla:active{background:#2d3646}
 .acebo{display:block;width:clamp(90px,24vw,130px);height:auto;margin:1.25rem 1rem 0 auto}
 .invita{margin:0;font-size:1.3rem;line-height:1.4;color:var(--noche)}
+
+.tipos{border:0;padding:0;margin:1rem 0 .5rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.tipos legend{padding:0;margin-bottom:.5rem;font-weight:500}
+.ficha{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:.4rem .95rem;border:2px solid var(--hilo);border-radius:999px;font-weight:400;cursor:pointer;background:#fff}
+.ficha input{position:absolute;opacity:0;width:1px;height:1px}
+.ficha.on{background:var(--noche);border-color:var(--noche);color:#f1dc9a}
+.ficha:focus-within{outline:3px solid var(--oro);outline-offset:2px}
+textarea{width:100%;font:inherit;padding:.65rem .8rem;border:2px solid var(--hilo);border-radius:12px;margin-bottom:.9rem;resize:vertical}
