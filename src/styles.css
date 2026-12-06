@@ -43,7 +43,7 @@ input[type=text],input:not([type]){width:100%;font:inherit;padding:.65rem .8rem;
 
 .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .portada{background:var(--noche)}
-.portada img{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}
+.portada img{display:block;width:100%;max-width:520px;height:clamp(220px,62vw,340px);object-fit:cover;object-position:50% 46%;margin:0 auto}
 .para{display:block;font-size:.85rem;color:#5b6679}
 .sin label span{flex:1}
 .inicio{padding-top:1.5rem}
@@ -62,3 +62,20 @@ input[type=text],input:not([type]){width:100%;font:inherit;padding:.65rem .8rem;
 .ficha.on{background:var(--noche);border-color:var(--noche);color:#f1dc9a}
 .ficha:focus-within{outline:3px solid var(--oro);outline-offset:2px}
 textarea{width:100%;font:inherit;padding:.65rem .8rem;border:2px solid var(--hilo);border-radius:12px;margin-bottom:.9rem;resize:vertical}
+
+/* Registro arriba en la portada */
+input[type=email]{width:100%;font:inherit;padding:.65rem .8rem;border:2px solid var(--hilo);border-radius:12px}
+.caja.arriba{margin-top:0;padding:1.1rem 1.1rem 1rem;border:1px solid #e3d6ad;border-radius:16px;background:#fffdf7;box-shadow:0 4px 14px #1f2c3e12}
+.llamado{margin:0 0 .75rem;font-weight:400;font-size:1.2rem;line-height:1.35;color:var(--noche)}
+.fila{display:flex;gap:.5rem}
+.fila input{flex:1;min-width:0;border-width:1px;background:#fff}
+.fila input::placeholder{color:#9aa3b2}
+.fila .btn{flex:none}
+.arriba .chk{margin:.6rem 0 0;font-size:.9rem;color:#5b6679}
+.arriba .chk input{width:1rem;height:1rem;margin-top:.35rem}
+.arriba .msg{min-height:0}
+.arriba .msg:not(:empty){margin-top:.4rem}
+
+/* Botones de receta con foto */
+.pastilla.con-foto{gap:.9rem;padding:.5rem 1.1rem .5rem .5rem;min-height:88px}
+.pastilla.con-foto img{flex:none;width:72px;height:72px;border-radius:10px;object-fit:cover}
