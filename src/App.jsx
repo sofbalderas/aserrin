@@ -56,7 +56,7 @@ export default function App() {
   return (
     <>
       <header className="barra">
-        <a className="marca" href="#/">Recetario Navideño</a>
+        {receta || route[0] === "mi-lista" ? <a className="marca" href="#/">Recetario Navideño</a> : <span />}
         <a href="#/mi-lista">Mi lista</a>
       </header>
       <main>
@@ -67,6 +67,12 @@ export default function App() {
   );
 }
 
+// Fotos de los botones de recetas. Para agregar una, sube la imagen a /public y añade su slug aquí.
+const FOTOS = {
+  "dip-navideno-queso-tocino": "/foto-dip-navideno-queso-tocino.webp",
+  "sandwichon-navideno": "/foto-sandwichon-navideno.webp",
+};
+
 function Inicio({ suscrito, setSuscrito }) {
   return (
     <>
@@ -75,18 +81,23 @@ function Inicio({ suscrito, setSuscrito }) {
         <img src="/portada.webp" width="1180" height="1172" alt="Recetario Navideño by Aserrín" fetchpriority="high" />
       </section>
       <div className="wrap inicio">
+        <Suscripcion origen="inicio" suscrito={suscrito} setSuscrito={setSuscrito} arriba />
         {data.categorias.map((c) => (
           <section key={c.id}>
             <h2 className="cat">{c.nombre}</h2>
             <ul className="sin recetas">
               {data.recetas.filter((r) => r.categoria === c.id).map((r) => (
-                <li key={r.slug}><a className="pastilla" href={`#/receta/${r.slug}`}>{r.titulo}</a></li>
+                <li key={r.slug}>
+                  <a className={"pastilla" + (FOTOS[r.slug] ? " con-foto" : "")} href={`#/receta/${r.slug}`}>
+                    {FOTOS[r.slug] && <img src={FOTOS[r.slug]} width="200" height="200" alt="" loading="lazy" />}
+                    <span>{r.titulo}</span>
+                  </a>
+                </li>
               ))}
             </ul>
           </section>
         ))}
         <img className="acebo" src="/acebo.png" width="150" height="83" alt="" />
-        <Suscripcion origen="inicio" suscrito={suscrito} setSuscrito={setSuscrito} />
         <PideReceta origen="inicio" />
       </div>
     </>
@@ -246,18 +257,18 @@ function PideReceta({ origen }) {
   );
 }
 
-function Suscripcion({ origen, suscrito, setSuscrito }) {
+function Suscripcion({ origen, suscrito, setSuscrito, arriba }) {
   const [c, setC] = useState("");
   const [ok, setOk] = useState(false);
   const [msg, setMsg] = useState("");
-  if (suscrito) return <section className="card caja"><h2>Gracias por unirte</h2><p>Te avisaremos cuando salga la próxima edición.</p></section>;
+  if (suscrito) return <section className={"card caja" + (arriba ? " arriba" : "")}><h2>Gracias por unirte</h2><p>Te avisaremos cuando salga la próxima edición.</p></section>;
 
   const enviar = async (e) => {
     e.preventDefault();
     const v = c.trim();
     const esMail = /^\S+@\S+\.\S+$/.test(v);
-    const tel = v.replace(/\D/g, "");
-    if (!esMail && tel.length < 10) return setMsg("Escribe un correo o un WhatsApp de 10 dígitos.");
+    const tel = "";
+    if (!esMail) return setMsg("Revisa tu correo, parece que le falta algo.");
     if (!ok) return setMsg("Acepta el aviso de privacidad para continuar.");
     if (!SUPA || !KEY) return setMsg("Falta conectar Supabase. Revisa el README.");
     setMsg("Enviando…");
@@ -273,13 +284,17 @@ function Suscripcion({ origen, suscrito, setSuscrito }) {
   };
 
   return (
-    <section className="card caja">
-      <p className="invita">Déjanos tu correo o WhatsApp y recibe la próxima edición.</p>
+    <section className={"card caja" + (arriba ? " arriba" : "")}>
+      {arriba
+        ? <h2 className="llamado">Déjanos tu correo y entérate de la próxima edición</h2>
+        : <p className="invita">Déjanos tu correo y recibe la próxima edición.</p>}
       <form onSubmit={enviar} noValidate>
-        <label htmlFor="contacto">Correo o WhatsApp</label>
-        <input id="contacto" value={c} onChange={(e) => setC(e.target.value)} autoComplete="email" inputMode="email" />
+        <label htmlFor={"contacto-" + origen} className="solo-lector">Tu correo</label>
+        <div className="fila">
+          <input id={"contacto-" + origen} type="email" placeholder="tucorreo@ejemplo.com" value={c} onChange={(e) => setC(e.target.value)} autoComplete="email" inputMode="email" />
+          <button className="btn" type="submit">Avisarme</button>
+        </div>
         <label className="chk"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> Acepto el <a href={AVISO} target="_blank" rel="noreferrer">aviso de privacidad</a></label>
-        <button className="btn" type="submit">Avisarme</button>
         <p role="status" className="msg">{msg}</p>
       </form>
     </section>
