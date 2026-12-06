@@ -71,6 +71,13 @@ export default function App() {
 const FOTOS = {
   "dip-navideno-queso-tocino": "/foto-dip-navideno-queso-tocino.webp",
   "sandwichon-navideno": "/foto-sandwichon-navideno.webp",
+  "crema-de-queso-con-uvas": "/foto-crema-de-queso-con-uvas.webp",
+  "espagueti-al-cilantro": "/foto-espagueti-al-cilantro.webp",
+  "pierna-de-navidad": "/foto-pierna-de-navidad.webp",
+  "pavo-relleno": "/foto-pavo-relleno.webp",
+  "relleno-de-pavo": "/foto-relleno-de-pavo.webp",
+  "galletas-de-mantequilla": "/foto-galletas-de-mantequilla.webp",
+  "manzanas-rellenas": "/foto-manzanas-rellenas.webp",
 };
 
 function Inicio({ suscrito, setSuscrito }) {
