@@ -24,6 +24,20 @@ Los visitantes solo pueden insertar, no leer. Tú ves la lista desde el panel de
 
 Copia `.env.example` a `.env` y llena: URL y anon key de Supabase, ID de GA4, ID del píxel de Meta y la URL del aviso de privacidad de Aserrín. Si dejas GA o Meta vacíos, simplemente no se cargan.
 
+## 2b. Lista de compras por correo
+
+La gente deja su correo y le llega un enlace a **su** lista, guardada en Supabase (tabla `listas`). Cada cambio que hace en la app se guarda solo, y el enlace siempre abre la versión más reciente, en cualquier celular.
+
+1. En Supabase > SQL Editor corre `supabase/listas.sql` (una sola vez).
+2. En Vercel > Settings > Environment Variables agrega:
+   - `SUPABASE_SERVICE_ROLE_KEY`: la llave secreta de Supabase (Project Settings > API Keys > `service_role` o *Secret key*). Nunca va en el navegador ni empieza con `VITE_`.
+   - `GMAIL_USER`: el Gmail que manda los correos.
+   - `GMAIL_APP_PASSWORD`: la contraseña de aplicación de 16 letras de ese Gmail.
+   - Opcionales: `APP_URL` (si cambias de dominio), `MAIL_REPLY_TO` (a dónde llegan las respuestas).
+3. Vuelve a publicar (Deployments > ⋯ > Redeploy).
+
+Las funciones están en `api/`. Para pasar a un dominio propio (por ejemplo, un subdominio de Aserrín): crea la cuenta en Resend, verifica el dominio y agrega `RESEND_API_KEY` y `MAIL_FROM` en Vercel. Con eso se usa Resend en lugar de Gmail, sin tocar código.
+
 ## 3. Correr y publicar
 
 ```
@@ -43,7 +57,8 @@ En Vercel: sube la carpeta a un repositorio de GitHub, importa el proyecto (pres
 | guardar_receta | AddToWishlist | guardar |
 | agregar_lista | personalizado | agregar ingredientes a la lista |
 | compartir | personalizado | tocar Compartir |
-| suscribirse | Lead | enviar correo o WhatsApp |
+| suscribirse | Lead | pedir su lista por correo |
+| abrir_lista_correo | personalizado | abrir la lista desde el enlace del correo |
 
 ## Enlaces de campaña
 

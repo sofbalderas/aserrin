@@ -1,5 +1,5 @@
 import { consolidar } from "./lista.js";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import data from "./recetas.json";
 import { track, pageview, utm } from "./track.js";
 
@@ -9,6 +9,9 @@ const AVISO = import.meta.env.VITE_AVISO_URL || "#";
 const catName = Object.fromEntries(data.categorias.map((c) => [c.id, c.nombre]));
 const bySlug = Object.fromEntries(data.recetas.map((r) => [r.slug, r]));
 const TITULO = "Recetario Navideño de Aserrín";
+const titulos = Object.fromEntries(data.recetas.map((r) => [r.slug, r.titulo]));
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const unirPor = (a = [], b = [], k = (x) => x) => { const m = new Map(); for (const x of [...a, ...b]) m.set(k(x), x); return [...m.values()]; };
 
 function useLocal(key, init) {
   const [v, setV] = useState(() => {
@@ -33,8 +36,28 @@ export default function App() {
   const route = useRoute();
   const [guardadas, setGuardadas] = useLocal("guardadas", []);
   const [lista, setLista] = useLocal("lista", []);
-  const [suscrito, setSuscrito] = useLocal("suscrito", false);
-  const ctx = { guardadas, setGuardadas, lista, setLista, suscrito, setSuscrito };
+  const [hechos, setHechos] = useLocal("lista_hechos", []);
+  // token: enlace personal de la lista (este celular está conectado y la lista se guarda sola).
+  // registro: correo al que se mandó el enlace cuando ya tenía lista (este celular aún no está conectado).
+  const [token, setToken] = useLocal("lista_token", null);
+  const [registro, setRegistro] = useLocal("registro", null);
+  const sincronizada = useRef(false);
+
+  // Trae la lista guardada. "juntar" suma lo que ya había en este celular (al abrir el enlace del correo).
+  const traer = async (t, juntar) => {
+    try {
+      const r = await fetch(`/api/lista?t=${t}`, { cache: "no-store" });
+      if (r.status === 404) { setToken(null); return; }
+      if (!r.ok) return;
+      const d = await r.json();
+      setLista((l) => (juntar ? unirPor(d.lista, l, (x) => x.id) : d.lista));
+      setHechos((h) => (juntar ? unirPor(d.hechos, h) : d.hechos));
+      setGuardadas((g) => (juntar ? unirPor(d.guardadas, g) : d.guardadas));
+      sincronizada.current = true;
+    } catch { /* sin conexión: se intenta la próxima vez que abra */ }
+  };
+
+  const ctx = { guardadas, setGuardadas, lista, setLista, hechos, setHechos, token, setToken, registro, setRegistro, sincronizada };
   useEffect(() => {
     const standalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone;
     if (standalone && !sessionStorage.getItem("app_abierta")) {
@@ -47,6 +70,36 @@ export default function App() {
   }, []);
   const key = route.join("/");
   const receta = route[0] === "receta" ? bySlug[route[1]] : null;
+  const abriendo = route[0] === "l";
+
+  // Al abrir la app con la lista ya conectada, se trae la versión más reciente.
+  useEffect(() => { if (token && route[0] !== "l") traer(token, false); }, []);
+
+  // Enlace del correo (#/l/<enlace>): conecta este celular a la lista y la abre.
+  useEffect(() => {
+    if (!abriendo) return;
+    const t = route[1];
+    if (!UUID.test(t || "")) { location.replace("#/"); return; }
+    sincronizada.current = false;
+    setToken(t);
+    setRegistro(null);
+    track("abrir_lista_correo", {});
+    traer(t, true).finally(() => location.replace("#/mi-lista"));
+  }, [key]);
+
+  // Cada cambio en la lista se guarda solo.
+  useEffect(() => {
+    if (!token || !sincronizada.current) return;
+    const id = setTimeout(() => {
+      fetch("/api/lista", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ t: token, lista, hechos, guardadas }),
+        keepalive: true,
+      }).catch(() => {});
+    }, 700);
+    return () => clearTimeout(id);
+  }, [token, lista, hechos, guardadas]);
 
   useEffect(() => {
     document.title = receta ? `${receta.titulo} | ${TITULO}` : route[0] === "mi-lista" ? `Mi lista | ${TITULO}` : TITULO;
@@ -60,7 +113,8 @@ export default function App() {
         <a href="#/mi-lista">Mi lista</a>
       </header>
       <main>
-        {receta ? <Receta r={receta} {...ctx} /> : route[0] === "mi-lista" ? <MiLista {...ctx} /> : <Inicio {...ctx} />}
+        {abriendo ? <div className="wrap"><p className="invita">Abriendo tu lista…</p></div>
+          : receta ? <Receta r={receta} {...ctx} /> : route[0] === "mi-lista" ? <MiLista {...ctx} /> : <Inicio {...ctx} />}
       </main>
       <footer className="pie">Edición Navidad 2026 de Aserrín</footer>
     </>
@@ -80,7 +134,7 @@ const FOTOS = {
   "manzanas-rellenas": "/foto-manzanas-rellenas.webp",
 };
 
-function Inicio({ suscrito, setSuscrito }) {
+function Inicio(ctx) {
   return (
     <>
       <section className="portada">
@@ -88,7 +142,7 @@ function Inicio({ suscrito, setSuscrito }) {
         <img src="/portada.webp" width="1180" height="1172" alt="Recetario Navideño by Aserrín" fetchpriority="high" />
       </section>
       <div className="wrap inicio">
-        <Suscripcion origen="inicio" suscrito={suscrito} setSuscrito={setSuscrito} arriba />
+        <Suscripcion {...ctx} origen="inicio" arriba />
         {data.categorias.map((c) => (
           <section key={c.id}>
             <h2 className="cat">{c.nombre}</h2>
@@ -111,7 +165,8 @@ function Inicio({ suscrito, setSuscrito }) {
   );
 }
 
-function Receta({ r, guardadas, setGuardadas, lista, setLista, suscrito, setSuscrito }) {
+function Receta(props) {
+  const { r, guardadas, setGuardadas, lista, setLista } = props;
   const [aviso, setAviso] = useState("");
   useEffect(() => { track("ver_receta", { receta: r.slug, categoria: r.categoria }, "ViewContent"); }, [r.slug]);
 
@@ -167,16 +222,15 @@ function Receta({ r, guardadas, setGuardadas, lista, setLista, suscrito, setSusc
           <p>Va bien con: {r.relacionadas.map((s) => <a key={s} href={`#/receta/${s}`}>{bySlug[s].titulo}</a>)}</p>
         )}
       </article>
-      <Suscripcion origen={r.slug} suscrito={suscrito} setSuscrito={setSuscrito} />
+      <Suscripcion {...props} origen={r.slug} />
       <PideReceta origen={r.slug} />
       <p role="status" className={"toast" + (aviso ? " ver" : "")}>{aviso}</p>
     </div>
   );
 }
 
-function MiLista({ guardadas, lista, setLista }) {
-  const [hechos, setHechos] = useLocal("lista_hechos", []);
-  const titulos = Object.fromEntries(data.recetas.map((r) => [r.slug, r.titulo]));
+function MiLista(props) {
+  const { guardadas, lista, setLista, hechos, setHechos } = props;
   const pasillos = consolidar(lista.filter((x) => bySlug[x.slug]), titulos);
   const marcar = (c) => setHechos(hechos.includes(c) ? hechos.filter((h) => h !== c) : [...hechos, c]);
   const vaciar = () => { setLista([]); setHechos([]); };
@@ -209,6 +263,7 @@ function MiLista({ guardadas, lista, setLista }) {
         )) : <p>Tu lista está vacía. En cada receta toca Agregar ingredientes a mi lista.</p>}
         {lista.length > 0 && <button className="btn sec" onClick={vaciar}>Vaciar lista</button>}
       </section>
+      <Suscripcion {...props} origen="mi-lista" />
     </div>
   );
 }
@@ -264,45 +319,72 @@ function PideReceta({ origen }) {
   );
 }
 
-function Suscripcion({ origen, suscrito, setSuscrito, arriba }) {
+function Suscripcion({ origen, arriba, lista, hechos, guardadas, token, setToken, registro, setRegistro, sincronizada }) {
   const [c, setC] = useState("");
-  const [ok, setOk] = useState(false);
   const [msg, setMsg] = useState("");
-  if (suscrito) return <section className={"card caja" + (arriba ? " arriba" : "")}><h2>Gracias por unirte</h2><p>Te avisaremos cuando salga la próxima edición.</p></section>;
+  const [enviando, setEnviando] = useState(false);
+  const clase = "card caja" + (arriba ? " arriba" : "");
+
+  if (token) return (
+    <section className={clase + " listo"}>
+      <h2 className={arriba ? "llamado" : ""}>Tu lista se guarda sola ✓</h2>
+      <p>Te la mandamos a tu correo. Ábrela desde ahí en el súper o en cualquier celular: siempre verás la versión más reciente. {arriba && <a href="#/mi-lista">Ver mi lista</a>}</p>
+    </section>
+  );
+  if (registro) return (
+    <section className={clase + " listo"}>
+      <h2 className={arriba ? "llamado" : ""}>Revisa tu correo</h2>
+      <p>Te mandamos el enlace de tu lista a <strong>{registro}</strong>. Ábrelo desde ahí para que se guarde sola. Si no lo ves, busca en Promociones o Spam.</p>
+    </section>
+  );
 
   const enviar = async (e) => {
     e.preventDefault();
-    const v = c.trim();
-    const esMail = /^\S+@\S+\.\S+$/.test(v);
-    const tel = "";
-    if (!esMail) return setMsg("Revisa tu correo, parece que le falta algo.");
-    if (!ok) return setMsg("Acepta el aviso de privacidad para continuar.");
-    if (!SUPA || !KEY) return setMsg("Falta conectar Supabase. Revisa el README.");
+    if (enviando) return;
+    const v = c.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return setMsg("Revisa tu correo, parece que le falta algo.");
+    setEnviando(true);
     setMsg("Enviando…");
     try {
-      const res = await fetch(`${SUPA}/rest/v1/suscriptores`, {
+      const pasillos = consolidar(lista.filter((x) => bySlug[x.slug]), titulos)
+        .map((p) => ({ nombre: p.nombre, items: p.items.map((i) => ({ nombre: i.nombre, detalle: i.detalle })) }));
+      const res = await fetch("/api/registro", {
         method: "POST",
-        headers: { "Content-Type": "application/json", apikey: KEY, Authorization: `Bearer ${KEY}`, Prefer: "return=minimal" },
-        body: JSON.stringify({ contacto: esMail ? v.toLowerCase() : tel, tipo: esMail ? "correo" : "whatsapp", edicion: data.edicion, origen, ...utm() }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ correo: v, lista, hechos, guardadas, pasillos, origen, edicion: data.edicion, utm: utm() }),
       });
-      if (res.ok || res.status === 409) { track("suscribirse", { origen }, "Lead"); try { localStorage.setItem("contacto", esMail ? v.toLowerCase() : tel); } catch {} setSuscrito(true); }
-      else setMsg("No pudimos guardar tus datos. Intenta de nuevo.");
-    } catch { setMsg("No pudimos guardar tus datos. Revisa tu conexión e intenta de nuevo."); }
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMsg(d.error === "correo" ? "Revisa tu correo, parece que le falta algo."
+          : d.error === "envio" ? "No pudimos mandar el correo. Intenta de nuevo en unos minutos."
+          : "No pudimos guardar tu lista. Intenta de nuevo.");
+        return;
+      }
+      track("suscribirse", { origen }, "Lead");
+      try { localStorage.setItem("contacto", v); } catch {}
+      if (d.token) { sincronizada.current = true; setToken(d.token); }
+      else setRegistro(v);
+    } catch {
+      setMsg("No pudimos guardar tu lista. Revisa tu conexión e intenta de nuevo.");
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
-    <section className={"card caja" + (arriba ? " arriba" : "")}>
-      {arriba
-        ? <h2 className="llamado">Déjanos tu correo y entérate de la próxima edición</h2>
-        : <p className="invita">Déjanos tu correo y recibe la próxima edición.</p>}
+    <section className={clase}>
+      {arriba ? <>
+        <h2 className="llamado">Arma tu menú y te mandamos tu lista de compras al correo</h2>
+        <p className="apoyo">Se actualiza sola cada vez que agregas una receta. La abres en el súper desde tu correo.</p>
+      </> : <p className="invita">¿Te mandamos tu lista de compras al correo? Se actualiza sola y la tienes a la mano en el súper.</p>}
       <form onSubmit={enviar} noValidate>
         <label htmlFor={"contacto-" + origen} className="solo-lector">Tu correo</label>
         <div className="fila">
           <input id={"contacto-" + origen} type="email" placeholder="tucorreo@ejemplo.com" value={c} onChange={(e) => setC(e.target.value)} autoComplete="email" inputMode="email" />
-          <button className="btn" type="submit">Avisarme</button>
+          <button className="btn" type="submit" disabled={enviando}>{enviando ? "Enviando…" : "Mandármela"}</button>
         </div>
-        <label className="chk"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> Acepto el <a href={AVISO} target="_blank" rel="noreferrer">aviso de privacidad</a></label>
-        <p role="status" className="msg">{msg}</p>
+        <p className="aviso">Al registrarte aceptas el <a href={AVISO} target="_blank" rel="noreferrer">aviso de privacidad</a>.</p>
+        <p role="status" className="msg">{enviando ? "" : msg}</p>
       </form>
     </section>
   );
